@@ -9,8 +9,11 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
       libvulkan1 libc6-dev libssl3 libicu74 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://dot.net/v1/dotnet-install.sh \
-      | bash -s -- --channel 10.0 --install-dir /usr/share/dotnet \
+# The patch tool needs .NET 11. The other tools still target .NET 10.
+RUN curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
+    && bash /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/share/dotnet \
+    && bash /tmp/dotnet-install.sh --channel 11.0 --install-dir /usr/share/dotnet \
+    && rm /tmp/dotnet-install.sh \
     && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet
 
 # Must match the uid of the runner's host user so the shared work directory
